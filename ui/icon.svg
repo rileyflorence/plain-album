@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Family Photos</title>
+  <defs>
+    <linearGradient id="shutter" x2="0" y2="1">
+      <stop stop-color="#ff9365"/>
+      <stop offset="1" stop-color="#e04e2d"/>
+    </linearGradient>
+    <linearGradient id="enamel" x2="0" y2="1">
+      <stop stop-color="#fff9e6"/>
+      <stop offset=".48" stop-color="#f0dec2"/>
+      <stop offset="1" stop-color="#b89b7b"/>
+    </linearGradient>
+    <linearGradient id="grip" x2="0.15" y2="1">
+      <stop stop-color="#38938a"/>
+      <stop offset=".58" stop-color="#16645f"/>
+      <stop offset="1" stop-color="#104440"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2=".68" y2="1">
+      <stop stop-color="#fff8d7"/>
+      <stop offset=".4" stop-color="#e4c799"/>
+      <stop offset=".7" stop-color="#a87e58"/>
+      <stop offset="1" stop-color="#ffebc7"/>
+    </linearGradient>
+    <linearGradient id="rim" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#304b49"/>
+      <stop offset=".52" stop-color="#142929"/>
+      <stop offset="1" stop-color="#091c20"/>
+    </linearGradient>
+    <linearGradient id="sky" x1=".3" y1="0" x2=".5" y2=".8">
+      <stop stop-color="#eb5d3c"/>
+      <stop offset=".6" stop-color="#ffb252"/>
+      <stop offset="1" stop-color="#ffe5a3"/>
+    </linearGradient>
+    <linearGradient id="hill" x2=".4" y2="1">
+      <stop stop-color="#2f9585"/>
+      <stop offset="1" stop-color="#12545b"/>
+    </linearGradient>
+    <clipPath id="lens"><circle cx="128" cy="135" r="64"/></clipPath>
+    <clipPath id="body"><rect x="9" y="55" width="238" height="162" rx="32"/></clipPath>
+  </defs>
+  <rect x="31" y="39" width="38" height="20" rx="7" fill="#863d2c"/>
+  <rect x="31" y="37" width="38" height="15" rx="6" fill="url(#shutter)"/>
+  <path d="M34 41Q35 38 40 38H60" fill="none" stroke="#ffab78" stroke-width="2" stroke-linecap="round"/>
+  <path fill="#533e33" d="M9 94Q9 58 43 58H68Q77 58 81 49L87 37Q92 27 104 27H152Q164 27 169 37L175 49Q179 58 188 58H213Q247 58 247 94V188Q247 223 213 223H43Q9 223 9 188Z"/>
+  <path fill="url(#enamel)" stroke="#cdb99c" stroke-width="2" d="M9 88Q9 54 43 54H68Q77 54 81 45L87 33Q92 23 104 23H152Q164 23 169 33L175 45Q179 54 188 54H213Q247 54 247 88V184Q247 218 213 218H43Q9 218 9 184Z"/>
+  <g clip-path="url(#body)">
+    <path fill="url(#grip)" d="M8 104H248V220H8Z"/>
+    <path d="M9 105H247" stroke="#152a29" stroke-width="4" opacity=".36"/>
+    <rect x="12" y="57" width="232" height="157" rx="30" fill="none" stroke="#fff" opacity=".13" stroke-width="4"/>
+  </g>
+  <rect x="201" y="69" width="33" height="20" rx="7" fill="#baaa91"/>
+  <rect x="202" y="70" width="31" height="18" rx="6" fill="url(#rim)"/>
+  <path fill="#7da49e" d="M206 77Q206 73 210 73H221L212 80H206Z"/>
+  <g transform="translate(0 -7)">
+    <circle cx="128" cy="139" r="85" fill="#112929" opacity=".31"/>
+    <circle cx="128" cy="135" r="83" fill="url(#rim)"/>
+    <circle cx="128" cy="135" r="80" fill="url(#edge)"/>
+    <circle cx="128" cy="135" r="73" fill="url(#rim)"/>
+    <g clip-path="url(#lens)">
+      <path fill="url(#sky)" d="M60 69H196V202H60Z"/>
+      <circle cx="141" cy="108" r="21" fill="#fffbde"/>
+      <path fill="#df7247" d="M60 145Q87 128 108 135T154 129Q180 115 196 118V172H60Z"/>
+      <path fill="#ffda8a" d="M56 146H200V207H56Z"/>
+      <path fill="url(#hill)" d="M59 111C91 110 100 142 146 146H109C160 155 105 157 74 179L59 181Z"/>
+      <path fill="#14484d" d="M57 186C109 185 147 128 199 131V205H57Z"/>
+      <path fill="#0a2d37" d="M69 193C126 188 136 153 197 157V207H69Z"/>
+    </g>
+    <path d="M83 101 A56 56 0 0 1 111 81" fill="none" stroke="#fffad7" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

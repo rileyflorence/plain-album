@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src 'self'">
+<script>
+// One request at a time. A separate query key forces a trip through the
+// production request handlers even on repeat passes. No pixels leave this page.
+const ids = SAMPLE_IDS;
+const send = data => window.ipc.postMessage(data);
+const canvas = document.createElement("canvas");
+const ctx = canvas.getContext("2d", {willReadFrequently: true, alpha: false});
+async function draw(id, size, pass) {
+  const img = new Image();
+  const start = performance.now();
+  img.src = "/" + size + "/" + id + "?pass=" + pass;
+  await img.decode();
+  const decoded = performance.now();
+  const width = img.naturalWidth, height = img.naturalHeight;
+  const scale = size === "full" ? 1 : Math.min(canvas.width / width, canvas.height / height, 1);
+  const w = width * scale, h = height * scale;
+  ctx.drawImage(img, (canvas.width-w)/2, (canvas.height-h)/2, w, h);
+  // Force completion before measuring. Never serialize pixels.
+  ctx.getImageData(canvas.width>>1, canvas.height>>1, 1, 1);
+  const end = performance.now();
+  img.removeAttribute("src");
+  return [decoded-start, end-start];
+}
+async function run(){
+  const timings = {};
+  for(const [size,pass] of [["full",1],["thumb",1],["screen",1],["thumb",2],["screen",2]]){
+    const name = size + pass;
+    send("stage " + name);
+    canvas.width = size === "thumb" ? 520 : 1920;
+    canvas.height = size === "thumb" ? 520 : 1080;
+    const samples = [];
+    for(const id of ids) samples.push(await draw(id,size,pass));
+    timings[name] = samples;
+  }
+  send(JSON.stringify(timings));
+}
+run().catch(err=>send(JSON.stringify({error: err.name})));
+</script>

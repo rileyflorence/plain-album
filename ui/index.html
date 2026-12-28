@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Family Photos</title>
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/editor.css" />
+    <script defer src="/app.js"></script>
+    <script defer src="/editor.js"></script>
+  </head>
+  <body>
+    <div id="shell">
+      <aside id="side">
+        <div class="brand">
+          <img src="/icon" width="42" alt="" /><strong>Photos</strong
+          ><button
+            data-act="fold"
+            data-icon="side"
+            title="Hide sidebar"
+          ></button>
+        </div>
+        <nav id="nav"></nav>
+        <div class="albumtitle">
+          <b>Albums</b
+          ><button
+            data-act="create"
+            data-icon="add"
+            title="Create album"
+          ></button>
+        </div>
+        <div id="albums"></div>
+        <button id="memory" hidden data-act="memory"></button>
+        <div id="footer">
+          <button data-act="settings" data-icon="controls">Settings</button
+          ><button id="mode" data-act="theme" title="Switch theme"></button>
+        </div>
+      </aside>
+      <main>
+        <header>
+          <button
+            id="unfold"
+            data-icon="side"
+            data-act="fold"
+            title="Show sidebar"
+          ></button>
+          <button
+            id="month"
+            data-act="calendar"
+            title="Jump to a month"
+          ></button>
+          <div id="tools">
+            <div id="zoom">
+              <button
+                data-icon="sub"
+                data-act="smaller"
+                title="Smaller thumbnails"
+              ></button
+              ><input
+                id="size"
+                type="range"
+                min="112"
+                max="460"
+                step="2"
+                value="244"
+                aria-label="Thumbnail size"
+              /><button
+                data-icon="add"
+                data-act="larger"
+                title="Larger thumbnails"
+              ></button>
+            </div>
+            <button
+              id="stackToggle"
+              data-icon="stack"
+              data-act="stackMode"
+              title="Stack similar photos (S)"
+              aria-pressed="false"
+            ></button>
+            <button
+              data-icon="monitor"
+              id="monitor"
+              data-act="second"
+              title="Preview on a second display"
+            ></button>
+            <button
+              data-icon="search"
+              data-act="find"
+              title="Search (Ctrl + F)"
+            ></button>
+            <button
+              data-icon="dots"
+              data-act="more"
+              title="More options"
+            ></button>
+            <button
+              class="tint"
+              id="import"
+              data-icon="import"
+              data-act="import"
+            >
+              Import
+            </button>
+          </div>
+        </header>
+        <div class="bar" id="searchBar" hidden>
+          <input
+            id="search"
+            type="search"
+            autocomplete="off"
+            placeholder="Date, month, filename or album"
+            aria-label="Search library"
+          /><button
+            data-act="clearSearch"
+            data-icon="close"
+            title="Close search"
+          ></button>
+        </div>
+        <div id="context" class="bar" hidden></div>
+        <button id="warning" hidden data-act="issues"></button>
+        <div id="scroller" tabindex="0" aria-label="Photos">
+          <div id="space"></div>
+        </div>
+        <div id="rail" aria-label="Date navigation" role="slider" tabindex="0">
+          <div id="thumb"></div>
+          <div id="ticks"></div>
+          <div id="hint"></div>
+        </div>
+        <div id="actions" hidden></div>
+      </main>
+    </div>
+    <div id="busy" hidden></div>
+    <section id="viewer" hidden></section>
+    <div class="win">
+      <button data-act="min" title="Minimize">−</button
+      ><button data-act="max" title="Maximize or restore">□</button
+      ><button
+        id="windowClose"
+        data-act="close"
+        title="Close Family Photos"
+        data-icon="close"
+      ></button>
+    </div>
+    <div id="borders"></div>
+    <section id="editor" hidden aria-label="Edit photo"></section>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

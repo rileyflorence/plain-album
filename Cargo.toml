@@ -1,0 +1,29 @@
+[package]
+name = "family-photos"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+chrono = { version="0.4", features=["serde"] }
+crossbeam-channel = "0.5"
+kamadak-exif = "0.6"
+image = { version="0.25", default-features=false, features=["jpeg","png"] }
+rusqlite = {version="0.43", features=["bundled","backup"]}
+rfd = { version="0.18",default-features=false }
+serde = {version="1", features=["derive"]}
+serde_json = "1"
+sha2 = "0.10"
+tao = { version="0.38", default-features=false, features=["rwh_06"] }
+wry = { version="0.58",default-features=false }
+windows = {version="0.62",features=["Win32_Foundation","Win32_Graphics_Imaging","Win32_System_Com","Win32_System_Com_StructuredStorage","Win32_System_Ole","Win32_System_Variant","Win32_Storage_FileSystem","Win32_System_LibraryLoader","Win32_System_Threading","Win32_UI_Shell","Win32_UI_WindowsAndMessaging","Win32_Graphics_Gdi"]}
+[dev-dependencies]
+tempfile="3"
+[build-dependencies]
+winresource="0.1"
+[profile.release]
+strip=true
+opt-level=3
+lto="thin"
+codegen-units=1
+

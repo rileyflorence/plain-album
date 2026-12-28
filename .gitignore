@@ -1,0 +1,9 @@
+/target/
+/dist/
+/Library/
+/.dev/
+/test-library/
+*.log
+*.sqlite*
+/Design/
+

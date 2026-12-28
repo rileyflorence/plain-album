@@ -1,0 +1,322 @@
+/* Photo editor */
+
+#editor {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(288px, 22vw, 354px);
+  grid-template-rows: 62px minmax(0, 1fr);
+  background: #151412;
+  color: #faf7f1;
+  animation: enter 0.14s ease-out;
+}
+.editbar {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 174px 0 29px;
+  background: #201f1d;
+  border-bottom: 1px solid #ffffff13;
+}
+.editbar b {
+  white-space: nowrap;
+  font-size: 1.1em;
+  letter-spacing: -0.02em;
+}
+.edit-name {
+  color: #c2b9b0;
+  font-size: 0.88em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-left: 14px;
+}
+.editbar button {
+  gap: 9px;
+  font-size: 0.9em;
+}
+.editbar button svg {
+  color: inherit;
+}
+.editbar button:hover {
+  background: #ffffff12;
+}
+.editbar button.active {
+  color: #f9c39f;
+  background: #533827;
+}
+#photoStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+#paper {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 26px #0004;
+}
+#proof {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#editHint {
+  position: absolute;
+  top: 38px;
+  left: 42px;
+  padding: 7px 15px;
+  background: #131211ce;
+  color: #fff;
+  border-radius: 9px;
+  font-size: 0.9em;
+  pointer-events: none;
+}
+#editSidebar {
+  background: var(--bg);
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  font-size: clamp(15px, 0.9vw, 17px);
+  --edge: clamp(18px, 1.45vw, 26px);
+}
+.editTabs {
+  margin: 22px var(--edge) 12px;
+  background: var(--panel);
+  border-radius: 12px;
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+}
+.editTabs button {
+  flex: 1;
+  gap: 8px;
+}
+.editTabs button.active {
+  box-shadow: 0 1px 5px #21120715;
+  color: var(--accent);
+  background: var(--bg);
+}
+#editTools {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  padding: 8px var(--edge) 20px;
+  scrollbar-width: thin;
+}
+#editTools h3 {
+  font-size: 1.08em;
+  margin: 21px 0 9px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+#editTools h3:not(:first-of-type) {
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  margin-top: 17px;
+}
+#editTools button[data-edit="auto"],
+#editTools button[data-edit="mono"] {
+  width: 100%;
+  border: 1px solid var(--rule);
+  padding: 9px 12px;
+}
+#editTools button[data-edit="auto"] {
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--tint);
+  border-color: transparent;
+}
+#editTools button[data-edit="auto"] svg {
+  color: inherit;
+}
+#editTools button[data-edit="auto"]:hover {
+  filter: brightness(0.94);
+}
+#editTools button[data-edit="mono"] {
+  margin-top: 11px;
+}
+.setting {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: 2px;
+  margin-top: 8px;
+}
+.setting label {
+  font-size: 0.95em;
+  color: var(--mid);
+}
+.setting [data-reset] {
+  font-size: 0.88em;
+  min-height: 24px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  padding: 0 5px;
+  min-width: 30px;
+}
+.setting [data-reset]:disabled {
+  color: var(--soft);
+  opacity: 1;
+}
+.setting input {
+  grid-column: 1/-1;
+  margin: 0;
+  width: 100%;
+  height: 20px;
+  cursor: pointer;
+}
+.setting input:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.geometry,
+.editFoot > div {
+  display: flex;
+  gap: 12px;
+}
+.geometry button,
+.editFoot > div button {
+  flex: 1;
+}
+.geometry button {
+  border: 1px solid var(--rule);
+  gap: 8px;
+  padding: 10px;
+}
+.geometry {
+  margin-bottom: 24px;
+}
+#framing select {
+  width: 100%;
+}
+#framing p {
+  color: var(--muted);
+  font-size: 0.94em;
+  line-height: 1.55;
+  margin: 18px 0;
+}
+#framing button[data-edit="uncrop"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.editFoot {
+  border-top: 1px solid var(--rule);
+  padding: 9px var(--edge) 23px;
+  display: grid;
+  gap: 9px;
+}
+.editFoot button[data-edit="reset"] {
+  color: var(--muted);
+  font-size: 0.93em;
+}
+.editFoot button[data-edit="cancel"] {
+  background: var(--panel);
+}
+.editFoot > div button {
+  padding-block: 11px;
+}
+#cropBox {
+  position: absolute;
+  box-shadow:
+    0 0 0 5000px #0b0909a8,
+    inset 0 0 0 1px #fffe;
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(33.333% - 0.5px),
+      #fffa 33.333%,
+      transparent calc(33.333% + 0.5px),
+      transparent calc(66.666% - 0.5px),
+      #fffa 66.666%,
+      transparent calc(66.666% + 0.5px)
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(33.333% - 0.5px),
+      #fffa 33.333%,
+      transparent calc(33.333% + 0.5px),
+      transparent calc(66.666% - 0.5px),
+      #fffa 66.666%,
+      transparent calc(66.666% + 0.5px)
+    );
+  cursor: move;
+  touch-action: none;
+}
+#cropBox i {
+  position: absolute;
+  height: 22px;
+  width: 22px;
+  border: 0 solid white;
+  filter: drop-shadow(0 1px 3px #0006);
+}
+#cropBox [data-grip^="n"] {
+  top: 0;
+  border-top-width: 4px;
+}
+#cropBox [data-grip^="s"] {
+  bottom: 0;
+  border-bottom-width: 4px;
+}
+#cropBox [data-grip$="e"] {
+  right: 0;
+  border-right-width: 4px;
+}
+#cropBox [data-grip$="w"] {
+  left: 0;
+  border-left-width: 4px;
+}
+#cropBox :is([data-grip="nw"], [data-grip="se"]) {
+  cursor: nwse-resize;
+}
+#cropBox :is([data-grip="ne"], [data-grip="sw"]) {
+  cursor: nesw-resize;
+}
+#cropBox :is([data-grip="n"], [data-grip="s"]) {
+  left: calc(50% - 13px);
+  width: 26px;
+  height: 14px;
+  cursor: ns-resize;
+}
+#cropBox :is([data-grip="w"], [data-grip="e"]) {
+  top: calc(50% - 13px);
+  width: 14px;
+  height: 26px;
+  cursor: ew-resize;
+}
+#cropBox.locked
+  :is([data-grip="w"], [data-grip="e"], [data-grip="n"], [data-grip="s"]) {
+  display: none;
+}
+@media (max-height: 910px) {
+  #editor {
+    grid-template-rows: 52px minmax(0, 1fr);
+  }
+  .editTabs {
+    margin-block: 12px 4px;
+  }
+  .setting {
+    row-gap: 0;
+    margin-top: 3px;
+  }
+  #editTools h3,
+  #editTools h3:not(:first-of-type) {
+    margin: 11px 0 5px;
+    padding-top: 6px;
+  }
+  .editFoot {
+    gap: 3px;
+    padding-block: 4px 11px;
+  }
+}
+@media (max-width: 1040px) {
+  .editbar {
+    padding-right: 120px;
+    padding-left: 20px;
+  }
+}

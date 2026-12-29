@@ -2,6 +2,7 @@
 mod api;
 mod catalog;
 mod edits;
+mod grading;
 mod media;
 mod stacks;
 #[cfg(test)]

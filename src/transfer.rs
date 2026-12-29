@@ -423,7 +423,7 @@ pub fn export(c: &Catalog, base: PathBuf, ids: &[i64], mode: Export) -> Result<S
             {
                 let mut img = media::bitmap(&it.path, it.orient, u32::MAX)?;
                 if let Some(recipe) = &it.edit {
-                    img = crate::edits::Edit::parse(recipe)?.apply(img);
+                    img = crate::edits::Edit::parse(recipe)?.render(c, img, false)?;
                 }
                 it.verify()?;
                 for q in [95, 91, 87, 82, 76, 70, 60, 50] {

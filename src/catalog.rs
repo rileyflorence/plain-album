@@ -160,6 +160,8 @@ pub struct Catalog {
     pub last_view: Mutex<Instant>,
     pub preview_cache: PreviewCache,
     pub inflight: Mutex<HashMap<PathBuf, InflightSlot>>,
+    // Imported LUTs by SHA-256, so repeated renders never read SQLite.
+    pub lut_cache: Mutex<HashMap<String, Arc<crate::grading::CubeLut>>>,
     pool: Arc<Mutex<Vec<Connection>>>,
     library_gen: AtomicU64,
     library_cache: Mutex<Option<(u64, u64, Arc<Vec<u8>>)>>,
@@ -379,6 +381,7 @@ impl Catalog {
             last_view: Mutex::new(Instant::now()),
             preview_cache: PreviewCache::new(64 * 1024 * 1024),
             inflight: Mutex::new(HashMap::new()),
+            lut_cache: Mutex::new(HashMap::new()),
             pool: Arc::new(Mutex::new(Vec::with_capacity(8))),
             library_gen: AtomicU64::new(1),
             library_cache: Mutex::new(None),
@@ -396,6 +399,8 @@ impl Catalog {
    CREATE TABLE IF NOT EXISTS membership(album INTEGER REFERENCES albums(id) ON DELETE CASCADE,media INTEGER REFERENCES media(id), PRIMARY KEY(album,media));
    CREATE TABLE IF NOT EXISTS settings(name TEXT PRIMARY KEY,val TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS edits(media INTEGER PRIMARY KEY REFERENCES media(id) ON DELETE CASCADE,stamp INTEGER NOT NULL,bytes INTEGER NOT NULL,recipe TEXT NOT NULL);
+   CREATE TABLE IF NOT EXISTS presets(id INTEGER PRIMARY KEY,name TEXT NOT NULL UNIQUE COLLATE NOCASE,category TEXT NOT NULL DEFAULT 'custom',recipe TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);
+   CREATE TABLE IF NOT EXISTS lut_blobs(sha TEXT PRIMARY KEY,size INTEGER NOT NULL,data BLOB NOT NULL);
    CREATE TABLE IF NOT EXISTS imports(id INTEGER PRIMARY KEY,media INTEGER REFERENCES media(id),src TEXT,verified TEXT DEFAULT CURRENT_TIMESTAMP);
    CREATE TABLE IF NOT EXISTS stack_features(media INTEGER PRIMARY KEY REFERENCES media(id) ON DELETE CASCADE,stamp INTEGER NOT NULL,bytes INTEGER NOT NULL,version INTEGER NOT NULL,rgb BLOB NOT NULL);")?;
         if defaults {

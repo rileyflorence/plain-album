@@ -1,0 +1,90 @@
+Film LUTs bundled with Family Photos
+====================================
+
+The 16 .lut16 files in this folder are unmodified copies from the OpenSourceLuts
+collection. Each keeps the license of the project it came from.
+
+  Collection   https://huggingface.co/Norton0924/OpenSourceLuts
+  Prepared by  NicePhoto (see "Changes made upstream" below)
+  Format       "LUT1", u32 little-endian size (33), then 33 x 33 x 33 RGB u16
+               little-endian values with red varying fastest. sRGB in, sRGB out.
+
+
+Spectral Film LUT, by Jan Lohse (MIT License)
+---------------------------------------------
+https://github.com/JanLohse/spectral_film_lut
+Generated with Spectral Film LUT by Jan Lohse.
+
+  olut_P03_sl   Fuji Pro 400H
+  olut_P13_sl   Portra 800
+  olut_D18_sl   UltraMax 400
+  olut_D10_sl   Fujicolor C200
+  olut_S16_sl   Kodachrome 64
+  olut_S11_sl   Ektachrome 100D
+  olut_S06_sl   Provia 100F
+  olut_C12_sl   Vision3 250D
+  olut_C13_sl   Vision3 500T
+  olut_C01_sl   Fuji Eterna 500
+  olut_I02_sl   Fuji FP-100C
+  olut_B14_sl   Double-X 5222
+
+MIT License
+
+Copyright (c) 2026 Jan Lohse
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+RawTherapee Film Simulation Collection, version 2015-09-20 (CC BY-SA 4.0)
+------------------------------------------------------------------------
+https://rawpedia.rawtherapee.com/Film_Simulation
+By Pat David, Pavlov Dmitry, Michael Ezra and contributors.
+License: https://creativecommons.org/licenses/by-sa/4.0/
+Full text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+Resampled by NicePhoto. These four files stay under CC BY-SA 4.0. If you share them
+or an adapted version, keep this credit, say what changed and use the same license.
+They come without warranties, as the license describes.
+
+  olut_S05_rt   Fuji Astia 100F
+  olut_B04_rt   Acros 100
+  olut_I09_rt   Polaroid 690
+  olut_D03_rt   Agfa Vista 200
+
+
+Changes made upstream
+---------------------
+Spectral Film LUT files were generated with spectral_film_lut 0.18.13. An exposure gain
+was applied before each table so that sRGB middle gray (0.466) stays at middle gray.
+RawTherapee files were resampled from 144-point Hald CLUT images to 33 points at 16 bits,
+without changing their colors. The collection's CHANGELOG.txt has the details.
+Family Photos has not changed any of the files.
+
+
+Courtesy notes from the authors
+-------------------------------
+RawTherapee: the film names are there only to say which stock a table approximates.
+Neither the publisher nor the authors are affiliated with or endorsed by the companies
+that own the trademarks.
+
+OpenSourceLuts: film and brand names are used only for reference. The collection also
+passes on a request from the author of spektrafilm, whose files are not included here:
+please do not resell the LUTs as a paid pack or use them to train commercial AI models.
+That is a courtesy, not a license term.
+
+Family Photos is likewise not affiliated with or endorsed by any film manufacturer.

@@ -179,6 +179,18 @@ header input,
   -webkit-app-region: no-drag;
   app-region: no-drag;
 }
+/* Drag regions ignore stacking and inert, so whatever covers the header turns them off.
+   Otherwise a double click on the cover would maximize the window. */
+body:is(.editing, .viewing) :is(header, .brand),
+body:has(dialog[open]) :is(header, .brand) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+#viewer,
+dialog {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
 .brand {
   gap: 13px;
   font-size: clamp(24px, 1.52vw, 29px);

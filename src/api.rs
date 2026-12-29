@@ -60,6 +60,40 @@ pub fn api(c: &Shared, v: Value) -> Result<Value> {
             );
         }
         "endEdit" => edits::end(c, number(&v["token"])? as u64),
+        "savePreset" => {
+            return Ok(serde_json::to_value(edits::save_preset(
+                &*c.db()?,
+                string(&v["name"])?,
+                serde_json::from_value(v["recipe"].clone())?,
+            )?)?);
+        }
+        "renamePreset" => {
+            let name = string(&v["name"])?;
+            return Ok(serde_json::to_value(edits::rename_preset(&*c.db()?, id()?, name)?)?);
+        }
+        "deletePreset" => {
+            return Ok(serde_json::to_value(edits::delete_preset(&*c.db()?, id()?)?)?);
+        }
+        "importLuts" => return edits::import_luts(c),
+        "pickSamples" => return edits::pick_samples(c, number(&v["token"])? as u64),
+        "addLibrarySample" => {
+            return edits::add_library_sample(c, number(&v["token"])? as u64, id()?);
+        }
+        "removeSample" => {
+            return edits::remove_sample(
+                c,
+                number(&v["token"])? as u64,
+                number(&v["key"])? as u64,
+            );
+        }
+        "clearSamples" => edits::clear_samples(c, number(&v["token"])? as u64)?,
+        "matchLook" => {
+            return edits::match_samples(
+                c,
+                number(&v["token"])? as u64,
+                serde_json::from_value(v["keys"].clone())?,
+            );
+        }
         "stackPlan" => return Ok(serde_json::to_value(crate::stacks::plan(c)?)?),
         "stackBatch" => {
             let runs: Vec<Vec<i64>> = serde_json::from_value(v["runs"].clone())?;
@@ -443,10 +477,34 @@ pub(crate) fn handle(c: &Shared, req: Request<Vec<u8>>) -> Result<Response<Vec<u
             serde_json::to_vec(&result)?,
         ));
     }
+    // Files dropped on the window arrive as raw bytes with a percent-encoded name.
+    let filename = req
+        .headers()
+        .get("X-Filename")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default();
+    if path == "/lut-upload" {
+        ensure!(req.method() == "POST", "Use POST");
+        let added = edits::upload_lut(c, filename, req.body())?;
+        return Ok(response(
+            200,
+            "application/json",
+            serde_json::to_vec(&added)?,
+        ));
+    }
     let (op, arg) = path
         .trim_start_matches('/')
         .split_once('/')
         .context("Unknown route")?;
+    if op == "sample-upload" {
+        ensure!(req.method() == "POST", "Use POST");
+        let added = edits::upload_sample(c, arg.parse()?, filename, req.body())?;
+        return Ok(response(
+            200,
+            "application/json",
+            serde_json::to_vec(&added)?,
+        ));
+    }
     if op == "adjust" {
         ensure!(req.method() == "POST", "Use POST");
         if req.uri().query() == Some("raw=1") {
@@ -464,6 +522,16 @@ pub(crate) fn handle(c: &Shared, req: Request<Vec<u8>>) -> Result<Response<Vec<u
                 .unwrap());
         }
         let bytes = edits::preview(c, arg.parse()?, serde_json::from_slice(req.body())?)?;
+        return Ok(response(200, "image/jpeg", bytes));
+    }
+    if op == "look-thumb" || op == "sample-thumb" {
+        let (token, key) = arg.split_once('/').context("Unknown route")?;
+        let token = token.parse()?;
+        let bytes = if op == "look-thumb" {
+            edits::look_thumb(c, token, key)?
+        } else {
+            edits::sample_thumb(c, token, key.parse()?)?
+        };
         return Ok(response(200, "image/jpeg", bytes));
     }
     if op == "incoming" {
@@ -628,7 +696,7 @@ pub(crate) fn handle(c: &Shared, req: Request<Vec<u8>>) -> Result<Response<Vec<u
                     return Err(e);
                 }
             };
-            let adjusted = edit.apply(img);
+            let adjusted = edit.render(c, img, false)?;
             let side = adjusted.width().max(adjusted.height());
             let final_img = if side > width {
                 let dim = |n: u32| ((n as f64 * width as f64 / side as f64).round() as u32).max(1);
@@ -834,6 +902,10 @@ impl Workers {
         } else if p.starts_with("/video/")
             || p.starts_with("/full/")
             || p.starts_with("/adjust/")
+            || p.starts_with("/look-thumb/")
+            || p.starts_with("/sample-thumb/")
+            || p.starts_with("/sample-upload/")
+            || p == "/lut-upload"
         {
             &self.viewer
         } else {

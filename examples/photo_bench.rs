@@ -7,6 +7,8 @@ mod api;
 mod catalog;
 #[path = "../src/edits.rs"]
 mod edits;
+#[path = "../src/grading.rs"]
+mod grading;
 #[path = "../src/media.rs"]
 mod media;
 #[path = "../src/stacks.rs"]

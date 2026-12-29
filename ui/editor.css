@@ -5,20 +5,49 @@
   inset: 0;
   z-index: 18;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(288px, 22vw, 354px);
+  grid-template-columns: minmax(0, 1fr) clamp(316px, 24vw, 392px);
   grid-template-rows: 62px minmax(0, 1fr);
   background: #151412;
   color: #faf7f1;
   animation: enter 0.14s ease-out;
 }
+/* Only the title side of the bar moves the window. */
+#editor,
+.editbar,
+.editbar-actions,
+.editbar button,
+.editbar button * {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
 .editbar {
   grid-column: 1/-1;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 174px 0 29px;
+  gap: 16px;
+  padding-right: 174px;
   background: #201f1d;
   border-bottom: 1px solid #ffffff13;
+}
+.editbar-drag {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-left: 29px;
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+body:has(dialog[open]) .editbar-drag {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+.editbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
 }
 .editbar b {
   white-space: nowrap;
@@ -96,6 +125,8 @@
 .editTabs button {
   flex: 1;
   gap: 8px;
+  padding-inline: 6px;
+  min-width: 0;
 }
 .editTabs button.active {
   box-shadow: 0 1px 5px #21120715;
@@ -174,6 +205,278 @@
 .setting input:disabled {
   cursor: default;
   opacity: 0.55;
+}
+#editTools button[data-edit="match"] {
+  width: 100%;
+  padding: 12px;
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--tint);
+}
+#editTools button[data-edit="match"] svg {
+  color: inherit;
+}
+#editTools button[data-edit="match"]:hover {
+  filter: brightness(0.94);
+}
+#lookPanel {
+  margin-top: 12px;
+  padding: 13px 14px 9px;
+  background: var(--panel);
+  border-radius: 12px;
+}
+#lookName {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#lookSummary {
+  color: var(--muted);
+  font-size: 0.88em;
+}
+.lookSwatches {
+  display: flex;
+  height: 30px;
+  margin: 9px 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.lookSwatches i {
+  flex: 1;
+}
+.lookButtons {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
+}
+.lookButtons button {
+  flex: 1;
+  padding-inline: 8px;
+  color: var(--accent);
+  font-size: 0.93em;
+  font-weight: 600;
+}
+.lookFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 14px 0 10px;
+}
+.lookFilters button {
+  flex: 0 0 auto;
+  padding: 4px 11px;
+  min-height: 31px;
+  border-radius: 16px;
+  font-size: 0.86em;
+}
+#lookMine {
+  margin-bottom: 12px;
+}
+#lookMine p {
+  color: var(--muted);
+  font-size: 0.9em;
+  margin-bottom: 8px;
+}
+.lookMineButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lookMineButtons button {
+  flex: 1 1 auto;
+  gap: 8px;
+  padding-inline: 10px;
+  border: 1px solid var(--rule);
+}
+#lookGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.lookTile {
+  position: relative;
+}
+.lookTile > button {
+  display: block;
+  width: 100%;
+  padding: 4px;
+  font-size: 0.88em;
+}
+.lookTile img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 7px;
+  background: var(--panel);
+}
+.lookTile span {
+  display: block;
+  padding: 4px 3px 2px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lookTile.active > button {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.lookTools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+}
+.lookTile:is(:hover, :focus-within) .lookTools {
+  opacity: 1;
+}
+.lookTools button {
+  min-height: 30px;
+  padding: 6px;
+  color: #fff;
+  background: #1b1917c9;
+}
+.lookTools button:hover {
+  background: #1b1917;
+}
+.lookTools svg {
+  width: 17px;
+  height: 17px;
+  color: inherit;
+}
+.zoneTabs {
+  margin: 0;
+  font-size: 0.93em;
+}
+.zoneTabs i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px #0003;
+}
+.zoneTabs button {
+  gap: 6px;
+}
+#gradeWheel {
+  display: block;
+  width: 172px;
+  height: 172px;
+  margin: 16px auto 8px;
+  border-radius: 50%;
+  cursor: crosshair;
+  touch-action: none;
+}
+#gradeWheel:focus-visible {
+  outline-offset: 3px;
+}
+.wheelInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+.wheelInfo button {
+  color: var(--accent);
+  min-height: 30px;
+  padding: 3px 5px;
+}
+.matchAdd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#matchDrop {
+  margin: 14px 0 0;
+  padding: 16px;
+  text-align: center;
+  border: 2px dashed var(--rule);
+  border-radius: 12px;
+  transition:
+    background 0.13s,
+    border-color 0.13s,
+    color 0.13s;
+}
+#matchDrop.dropping {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--accent);
+}
+#matchLibrary {
+  margin-top: 14px;
+  padding: 12px;
+  background: var(--panel);
+  border-radius: 12px;
+}
+.matchStrip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  margin-top: 12px;
+}
+.matchStrip:empty,
+#matchStatus:empty {
+  display: none;
+}
+.matchStrip > * {
+  position: relative;
+  flex: 0 0 auto;
+}
+.matchStrip img {
+  width: 112px;
+  height: 84px;
+  border-radius: 8px;
+  background: var(--panel);
+}
+.matchStrip [data-pick] {
+  padding: 3px;
+}
+.matchStrip [data-pick].active {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+.matchStrip [data-remove] {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-height: 26px;
+  padding: 5px;
+  color: #fff;
+  background: #1b1917c9;
+}
+.matchStrip [data-remove] svg {
+  width: 14px;
+  height: 14px;
+  color: inherit;
+}
+#matchResult {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 270px);
+  align-items: center;
+  gap: 22px;
+  margin-top: 16px;
+}
+/* The buttons stay in reach while a tall preview scrolls. */
+dialog:has(#matchResult) .btns {
+  position: sticky;
+  bottom: -26px;
+  margin: 8px 0 -26px;
+  padding: 14px 0 26px;
+  background: var(--bg);
+}
+#matchPreview {
+  max-width: 100%;
+  max-height: 34vh;
+  margin: auto;
+  border-radius: 8px;
+}
+#matchResult .lookSwatches {
+  height: 44px;
 }
 .geometry,
 .editFoot > div {
@@ -300,6 +603,12 @@
   .editTabs {
     margin-block: 12px 4px;
   }
+  .zoneTabs {
+    margin-block: 0;
+  }
+  #gradeWheel {
+    margin-block: 10px 4px;
+  }
   .setting {
     row-gap: 0;
     margin-top: 3px;
@@ -317,6 +626,8 @@
 @media (max-width: 1040px) {
   .editbar {
     padding-right: 120px;
+  }
+  .editbar-drag {
     padding-left: 20px;
   }
 }

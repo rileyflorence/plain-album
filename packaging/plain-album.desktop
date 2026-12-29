@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Plain Album
+Comment=Browse, organize, and color-grade your photos
+Exec=plain-album
+Icon=plain-album
+Terminal=false
+Categories=Graphics;Photography;
+StartupWMClass=plain-album

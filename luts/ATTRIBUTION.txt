@@ -1,4 +1,4 @@
-Film LUTs bundled with Family Photos
+Film LUTs bundled with Plain Album
 ====================================
 
 The 16 .lut16 files in this folder are unmodified copies from the OpenSourceLuts
@@ -73,7 +73,7 @@ Spectral Film LUT files were generated with spectral_film_lut 0.18.13. An exposu
 was applied before each table so that sRGB middle gray (0.466) stays at middle gray.
 RawTherapee files were resampled from 144-point Hald CLUT images to 33 points at 16 bits,
 without changing their colors. The collection's CHANGELOG.txt has the details.
-Family Photos has not changed any of the files.
+Plain Album has not changed any of the files.
 
 
 Courtesy notes from the authors
@@ -87,4 +87,4 @@ passes on a request from the author of spektrafilm, whose files are not included
 please do not resell the LUTs as a paid pack or use them to train commercial AI models.
 That is a courtesy, not a license term.
 
-Family Photos is likewise not affiliated with or endorsed by any film manufacturer.
+Plain Album is likewise not affiliated with or endorsed by any film manufacturer.

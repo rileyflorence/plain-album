@@ -1,70 +1,93 @@
-# Family Photos
+# Plain Album
 
-Open [FamilyPhotos.exe](dist/FamilyPhotos.exe) on this PC. The first Windows build opens at the newest date in the shared family catalog. The month and year are both bold. Click either to jump back in time.
+![Plain Album](docs/screenshot.png)
 
-## Five things to try
+Plain Album is a fast, local, non-destructive photo library and color-grading app for **Omarchy / Linux** and **Windows**. It indexes your photo folders in place—your original files are never modified, and there is no cloud service, telemetry, or account required.
 
-1. **Browse.** Scroll through the days or drag the date control on the right. Ctrl + wheel changes thumbnail size. Click the moon for dark mode. Use Ctrl + F to search by date, month, filename or album. Places filters to items with embedded GPS coordinates.
-2. **Get closer.** Double-click a photo, use the arrow keys to move and roll the wheel to zoom toward a face. Drag to pan. F toggles a favorite, I opens Details and F11 switches full screen. The top-right X returns you from a photo, video or comparison to the grid. From the grid, X closes Family Photos. Escape goes back one step. The monitor icon opens a separate preview that follows the selection.
-3. **Choose a book.** Create an album with the plus beside Albums. Open it, choose **Select for album**, then a year. Start with January or resume where you stopped. Move with the arrows and press A to toggle the current picture. Compare holds one photo still while you step through nearby options. You can zoom both together and pick either or both. Choose Done to return to regular browsing.
-4. **Collect and export.** Drag thumbnails onto albums or press A to choose an album while viewing. Ctrl + click two stills to compare them. Removing an album or a membership leaves every original and other album intact. Open an album and choose Export. Pick a parent folder outside the indexed folders. Original files keeps the bytes and embedded metadata. JPEGs for Mixbook takes stills only. It preserves unedited JPEGs up to 15 MB and re-encodes edited or larger files and other image formats at up to 15 MB each. Re-encoded files omit camera metadata. Upload the resulting folder in Mixbook and lay out the book there.
-5. **Watch.** Hover over a video for a silent preview. Open for playback. Pause or seek to the frame you want and use **Save frame** for a JPEG at the player's video resolution. Choose an output folder outside the cataloged folders. This creates an independent file.
+## Install
 
-## Touch up a photo
+### GitHub Releases (Prebuilt)
 
-Open a photo and click **Edit** at the bottom. You can also select a thumbnail and press **E**, or right-click and choose **Edit photo**. Editing requires an available original still photo.
+Download the latest release from GitHub Releases:
 
-- **Looks** previews 10 film stocks, 16 open-source film LUTs and 8 everyday looks on your photo. Click one, then set its **Strength**. **Match a look from photos** reads the color, contrast and fade of up to 16 sample photos from your PC or library and applies the blend to your photo. You can also drag sample photos from File Explorer into its window. **Save as preset** keeps any combination of color settings under **My looks**. Presets leave out crop and rotation. Renaming or deleting one never changes photos you already saved.
-- **Import .cube LUT…** under **My looks** adds your own 3D `.cube` or `.lut16` files. You can also drop them on the **Looks** tab. Each becomes a saved look with its own **Strength**. The catalog keeps a copy, so the file can move or go afterward. 1D LUTs are not supported. The bundled **Film LUTs** come from Spectral Film LUT (MIT) and the RawTherapee Film Simulation Collection (CC BY-SA 4.0). Credits and licenses are in [luts/ATTRIBUTION.txt](luts/ATTRIBUTION.txt).
-- **Grade** has separate color wheels for shadows, midtones and highlights. Drag toward a color, then set the zone's luminance. Double-click a wheel to reset its color. **Film finish** adds warmth, tint, matte fade and grain.
-- **Adjust** offers **Auto enhance** and manual exposure, contrast, highlights, shadows, warmth, tint, saturation, vibrance and sharpening. Try **Black & white** for a monochrome version. Click a slider's number to reset just that setting.
-- **Crop** lets you drag the corners or sides, move the frame, or choose a fixed aspect ratio. You can also rotate, flip and straighten. Straightening trims the edges to avoid empty corners. Switch to another tab to see the final crop.
-- **Original** or Space toggles the before and after view. Use Ctrl + Z and Ctrl + Y to undo and redo while editing. **Save** or Ctrl + S records your adjustments in the catalog. **Revert to original** followed by **Save** removes them later. X or Escape checks for unsaved changes.
-- A saved edit follows the photo into every album, the grid and the preview monitor. Other shots in the stack are unchanged. The source file stays untouched. Include the catalog in your backups so you keep the edits.
+- **Linux (`x86_64`):** extract `plain-album-linux-x86_64.tar.gz` and run `./install.sh` (installs the binary, icon, and desktop launcher into `~/.local`). Requires `gtk3` and `webkit2gtk-4.1` (already installed on Omarchy).
+- **Windows (`x86_64`):** run `PlainAlbum-windows-x86_64.exe` (or extract the zip). WebView2 is built into Windows 10/11. Unsigned builds may trigger a SmartScreen prompt (*More info → Run anyway*).
 
-Use the export arrow beside **Edit**, or export an album. **With edits** appears when any chosen photo has edits. It renders those photos as JPEGs from the full-resolution originals and copies the rest unchanged. **Original files** always copies untouched files. **JPEGs for Mixbook** includes saved edits and limits each still to 15 MB. Newly encoded JPEGs omit embedded camera metadata.
+### Arch Linux / Omarchy (AUR)
+
+An AUR recipe is provided in [packaging/aur/PKGBUILD](packaging/aur/PKGBUILD) with optional runtime packages (`ffmpeg`, `libheif`, `gst-plugins-good`, `gst-plugins-bad`, `gst-libav`) for video playback, video thumbnails, and native HEIC decoding.
+
+## Core workflows
+
+1. **Add folders & browse.** On first launch, click **Add a photo folder** (or open **Settings → Add folder**) to index one or more folders in place. Scroll through days, click the month/year header to jump in time, or drag the timeline rail on the right. Use **Ctrl + wheel** to resize thumbnails and **Ctrl + F** to search by date, month, filename, or album. **Places** filters to files with embedded GPS coordinates.
+2. **Omarchy live theme.** On Omarchy, Plain Album reads `~/.local/state/omarchy/current/theme/colors.toml` and watches for live theme switches automatically (with contrast-safe button foregrounds). Click the theme button at the bottom of the sidebar to cycle **Omarchy → Light → Dark**. On Windows and other desktops, it toggles **Light ↔ Dark**.
+3. **View, zoom & compare.** Double-click any photo or press **Enter** to open it, arrow keys to step, and the wheel to zoom. Drag to pan, **F** to favorite, **I** for Details (including catalog-only date corrections), and **F11** for full screen. **Ctrl + click** two stills (or click **Compare**) to inspect them side by side with linked or independent zoom. **Escape** steps back one level; the top-right **X** closes the viewer, or quits from the grid.
+4. **Second display.** Click the monitor icon in the toolbar to open a synchronized preview window for a second monitor.
+5. **Albums & selection mode.** Create albums from the sidebar **+**, drag thumbnails onto albums, or press **A** while viewing. Open an album and choose **Select for album** to review a year chronologically, resume where you left off, and toggle picks with **A**. Removing an album or membership never deletes or alters original files.
+6. **Videos.** Hover over a video thumbnail for a silent preview, or open it for full playback. Pause or seek to any frame and click **Save frame** to export a JPEG to a folder outside your indexed library.
+7. **Export.** Select photos or open an album and choose **Export**, then pick a destination folder outside your indexed folders:
+   - **Original files** copies untouched files (including videos) with embedded metadata intact.
+   - **With edits** renders edited stills at full resolution as JPEGs and copies everything else unchanged.
+   - **Print-ready JPEGs** exports stills with saved edits, keeping unedited JPEGs ≤ 15 MB and re-encoding larger/edited/other formats to fit within 15 MB each (for photobooks & printing). Newly encoded JPEGs omit camera metadata.
+
+## Color grading, film stocks & LUTs
+
+Open a still photo and click **Edit** (or select a thumbnail and press **E**, or right-click → **Edit photo**):
+
+- **Looks** previews 10 film stocks, 16 open-source film LUTs, and 8 everyday presets live on your photo, each with a **Strength** slider.
+  - **Match a look from photos** reads the tone, contrast, and color mood of up to 16 sample photos from your computer, your library, or dragged in from your file manager.
+  - **Save as preset** keeps any combination of color settings under **My looks** (leaving out crop and rotation). Renaming or deleting a preset never alters already-saved photo edits.
+  - **Import .cube LUT…** (or dragging `.cube` / `.lut16` files onto **Looks**) stores a copy of the 3D LUT inside the catalog so it stays available even if the original LUT file moves. 1D LUTs are not supported.
+  - Bundled **Film LUTs** come from Spectral Film LUT (MIT) and the RawTherapee Film Simulation Collection (CC BY-SA 4.0). Credits and licenses are in [luts/ATTRIBUTION.txt](luts/ATTRIBUTION.txt).
+- **Grade** offers 3-way color balance wheels for shadows, midtones, and highlights (double-click a wheel to reset), per-zone luminance, warmth, tint, matte fade, and deterministic film grain.
+- **Adjust** provides **Auto enhance**, exposure, contrast, highlights, shadows, warmth, tint, saturation, vibrance, sharpening, and **Black & white**. Click any slider's value to reset it.
+- **Crop** supports corner/side dragging, moving, fixed aspect ratios, rotate, flip, and straighten.
+- **Space** (or **Original**) toggles before/after, **Ctrl + Z** / **Ctrl + Y** undo/redo, and **Ctrl + S** (or **Save**) stores the non-destructive recipe in the catalog. **Revert to original** followed by **Save** clears it.
 
 ## Stack similar photos
 
-In **All photos**, press **S** or click the layers icon beside the second-display button. You can also choose **More → Stack similar photos**. Stacking starts off and remembers your preference. The first check runs locally in the background, starting with shots on screen. The line under the button shows progress. Hover for a percentage.
+In **All photos**, press **S** or click the layers icon (also under **More → Stack similar photos**). Stacking groups consecutive stills taken on the same day (up to 30 s apart, spanning at most 90 s) that share framing, brightness, and color patterns. Click a stack's number to expand it or right-click → **Compare similar photos** to review candidates side by side. Stacking is view-only and remembered across launches.
 
-- Click the **number** on a stack to reveal every frame. Click a fraction such as **2/4** to fold it back up. Press **S** again to show every photo across the timeline.
-- Right-click a stack and choose **Compare similar photos**. The left photo stays put while the arrow keys move through candidates on the right. In the viewer, the arrows visit individual frames.
-- **Select for album** always shows every shot. With stacking on, click a numbered badge to compare. Albums, favorites, search results and the list of originals needing attention stay ungrouped.
+## Import from camera cards or folders
 
-Family Photos looks for consecutive stills taken on the same day, up to 30 seconds apart, then checks framing, color and brightness patterns. A stack spans at most 90 seconds. Matches are estimates. The first photo in the current sort order is the cover. Each photo keeps its own file, heart and album memberships. The catalog caches a small color sample per candidate for faster repeat visits.
+Keep Plain Album open and insert a removable card containing a `DCIM` folder, or click **Import** to pick any folder. Plain Album hashes each file with SHA-256 to skip duplicates already in your library, ignores RAW companions (listing RAW-only shots for attention), and copies new files into `<destination>/YYYY/MM/DD` without overwriting existing names. Each copy is verified before being recorded, and the source card is never modified.
 
-## Bringing home a camera card
+## Your catalog and backups
 
-Keep Family Photos open and insert a removable card with a DCIM folder. If the card is already connected, or Windows presents it as a fixed disk, click **Import** and select the folder. Automatic detection can be turned off in Settings. The app does not register itself for Windows AutoPlay or start at login.
+- Original files stay untouched inside the folders you add. If a folder or removable drive is offline, cached previews remain viewable with a status badge, and exports pause until the original is available again. Run **Settings → Check originals** after reconnecting a folder or drive.
+- The local SQLite catalog stores edits, saved presets, imported LUTs, favorites, albums, review cursors, corrected dates, and preferences:
+  - **Omarchy / Linux:** `$XDG_DATA_HOME/plain-album` (typically `~/.local/share/plain-album`).
+  - **Windows:** `%LOCALAPPDATA%\PlainAlbum` (if an existing legacy catalog is present, it continues to be used automatically).
+  - Override either platform with the `PLAIN_ALBUM_DATA` environment variable (legacy `FAMILY_PHOTOS_DATA` is also supported).
+- **Settings → Save catalog snapshot** writes a consistent copy under `<catalog>/Snapshots`. Back up snapshots separately from your original media.
+- Cached thumbnails live in `<catalog>/Previews` and rebuild automatically as needed. Idle preview preparation can be toggled in **Settings**.
 
-All new photos and videos start selected. Import compares file contents and may take time on a full card. It ignores RAW companions and lists RAW-only shots for attention. **Import all** copies into `I:\FamilyPhotos\YYYY\MM\DD` based on capture time. It keeps the original name and adds a number if another file already has that name. Each copy is staged and checked with SHA-256 before being recorded. The card is left intact. Review any errors and reopen Import to retry.
+## Architecture
 
-**Keep your card until you have verified another backup.** Local copy verification covers the copy to the external SSD. Family Photos has no connection to Google Photos, cannot verify cloud coverage and cannot display phone photos that exist only in the cloud.
-
-## Your originals and catalog
-
-- Existing sources are `I:\FamilyPhotos` and `I:\CaptureOne\PhotoLibrary\Originals`. The initial index found 26,431 photos and 189 videos. It reads files in place. The separate RAW archive and Capture One edits stay where they are. This build has no command to delete original media.
-- The app checks the identity of the external drive. An offline drive, missing file, changed file or failed decode gets a warning on affected thumbnails. Cached previews can still appear when the original is unavailable. For a warning, open Details, check the path and reconnect the original drive or restore the file in its original location. Run **Settings → Check originals**. An export stops if an original is unavailable.
-- **Settings → Add folder** indexes another local folder in place. Correcting a date in Details only updates the catalog. Windows codecs determine support for HEIC and individual video formats. An unsupported video can still be exported as its original file.
-- `D:\Codex\PhotoApp\Library\Library.sqlite` contains photo adjustments, saved looks, imported LUTs, favorites, album membership, review progress, paths, corrected dates and preferences. **Settings → Save catalog snapshot** makes a consistent database copy under `Library\Snapshots`. Copy snapshots to independent storage along with a separate backup of the original media. A snapshot contains no photographs or videos.
-- The cache at `Library\Previews` is rebuilt as needed. Idle preparation can be disabled in Settings. It pauses during foreground media requests or a transfer and has a 5 GB preparation budget. The app trims the cache toward 6 GB at startup. Closing the app stops preparation.
-
-## First build and remaining work
-
-- Card detection currently requires the app to be open. Reconnecting moved folders, guided recovery, a second verified backup and checking Google Photos coverage remain open.
-- Phone photos stored only in Google Photos still need a local copy. Direct cloud transfers and a Google Takeout reconciliation tool remain open.
-- The grid supports dragging to albums. In the viewer, use **A**. Dragging from the preview is still pending.
-- Future work includes a map, captions, automatic tags, face grouping, a library-wide exact duplicate report, red-eye correction, copying adjustments between photos and video trimming. Keep Capture One available for its edited versions you might want to retain.
-
-The interface runs locally in Windows WebView2. Rust handles SQLite, file transfers, metadata, Windows image decoding and serving media to the two windows. All interface assets are embedded in the executable. There is no external server or account.
+The UI runs locally in the platform's native webview (**WebKitGTK** on Linux, **WebView2** on Windows), with all HTML/CSS/JS/LUT assets embedded in a single binary. Rust handles SQLite, image/video decoding, color grading, file verification, and local custom-protocol streaming. OS-specific code is isolated under `src/platform/`.
 
 ### Build and test
 
-With Rust for Windows MSVC, the Windows SDK and WebView2 installed, use `.\build.ps1` from PowerShell. Close any running copy first. The script runs isolated release tests and writes `dist\FamilyPhotos.exe`. To use a completely separate test catalog, set `FAMILY_PHOTOS_DATA` to a fresh folder for that process. This disables the two default photo sources. Choose a disposable source under Settings.
+#### Omarchy / Linux
 
-For troubleshooting, `--index` refreshes the catalog and writes `Index.txt`, `--warm` reads the latest 80 still previews twice and writes `Warm.txt`, and `--measure` opens the app and records local startup timings in `Startup.txt`. These files live alongside the catalog. Start timing begins inside the executable. Thumbnail checkpoints are reported after image load and two animation callbacks.
+Install system dependencies (`gtk3` and `webkit2gtk-4.1` are pre-installed on Omarchy; `libheif` and GStreamer plugins add native HEIC and extra video codec support):
 
-The first scan of 26,620 files on this PC took 202 seconds. The catalog query and in-memory result took about 76 ms. Generating 80 recent thumbnails serially took 18.2 seconds and reading them again from cache took 75 ms. These timings measure backend work separately from rendering. First visits to uncached dates take longer.
+```bash
+sudo pacman -S --needed rust gtk3 webkit2gtk-4.1 ffmpeg libheif gst-plugins-good gst-plugins-bad gst-libav
+```
 
-On the first launch of the packaged app with the recent thumbnails already cached, the window reported its first thumbnail at 1.27 seconds and ten at 1.59 seconds. That run exceeded the one-second startup goal. Sustained scrolling speed and individual camera codecs still need testing.
+Build and run tests with `./build.sh` (writes `dist/plain-album`), or run `./build.sh --install` to also install the binary to `~/.local/bin/plain-album`, icon, and desktop launcher entry. Pass `--skip-tests` to skip tests during quick iteration.
+
+#### Windows
+
+With Rust (MSVC), the Windows SDK, and WebView2 installed, run `.\build.ps1` from PowerShell (close any running copy first). It runs the release tests and writes `dist\PlainAlbum.exe`.
+
+#### Troubleshooting flags
+
+- `--index`: refreshes the catalog and writes `Index.txt` inside the catalog directory.
+- `--warm`: reads the latest 80 still previews twice and writes `Warm.txt`.
+- `--measure`: launches the app and records startup thumbnail checkpoints in `Startup.txt`.
+
+## License
+
+Plain Album is licensed under the [MIT License](LICENSE). Bundled open-source film LUTs carry their respective licenses (MIT and CC BY-SA 4.0) documented in [luts/ATTRIBUTION.txt](luts/ATTRIBUTION.txt).

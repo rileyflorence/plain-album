@@ -302,10 +302,7 @@ pub fn api(c: &Shared, v: Value) -> Result<Value> {
             let f = Catalog::item(&db, id()?)?;
             f.source.check()?;
             ensure!(f.path.exists(), "File missing");
-            std::process::Command::new("explorer.exe")
-                .arg("/select,")
-                .arg(f.path)
-                .spawn()?;
+            crate::platform::reveal_in_file_manager(&f.path)?;
         }
         _ => bail!("Unknown command"),
     }

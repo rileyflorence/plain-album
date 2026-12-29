@@ -874,9 +874,9 @@
     });
     showDialog(
       "Match a look from photos",
-      `<p>Choose up to 16 photos with the color and mood you want. Family Photos blends their look and applies it to yours. The sample photos stay unchanged.</p>
-   <div class="matchAdd"><button type="button" class="tint" id="matchPick">${icon("add")}Choose photos from PC…</button><button type="button" id="matchBrowse" aria-expanded="false">${icon("image")}Pick from library…</button></div>
-   <p id="matchDrop">Drop photos here from File Explorer, or use the buttons above</p>
+      `<p>Choose up to 16 photos with the color and mood you want. Plain Album blends their look and applies it to yours. The sample photos stay unchanged.</p>
+   <div class="matchAdd"><button type="button" class="tint" id="matchPick">${icon("add")}Choose photos from computer…</button><button type="button" id="matchBrowse" aria-expanded="false">${icon("image")}Pick from library…</button></div>
+   <p id="matchDrop">Drop photos here from your file manager, or use the buttons above</p>
    <div id="matchLibrary" hidden><input id="matchFind" type="search" autocomplete="off" placeholder="Filename, month or date" aria-label="Find a library photo"><div class="matchStrip" id="matchLibraryStrip"></div></div>
    <div class="matchStrip" id="matchSamples"></div>
    <p id="matchStatus" role="status"></p>

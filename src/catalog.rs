@@ -188,8 +188,7 @@ pub fn supported(p: &Path) -> bool {
     media::kind(p).is_some()
 }
 pub fn regular(md: &fs::Metadata) -> bool {
-    use std::os::windows::fs::MetadataExt;
-    md.file_attributes() & 0x400 == 0
+    crate::platform::is_regular_entry(md)
 }
 #[inline]
 fn ignored_dir(name: &std::ffi::OsStr) -> bool {
@@ -365,6 +364,8 @@ struct LibraryDto<'a> {
     roots: Vec<RootDto<'a>>,
     settings: HashMap<String, String>,
     home: &'a Path,
+    #[serde(rename = "systemTheme")]
+    system_theme: Option<crate::platform::SystemTheme>,
 }
 
 impl Catalog {
@@ -404,10 +405,7 @@ impl Catalog {
    CREATE TABLE IF NOT EXISTS imports(id INTEGER PRIMARY KEY,media INTEGER REFERENCES media(id),src TEXT,verified TEXT DEFAULT CURRENT_TIMESTAMP);
    CREATE TABLE IF NOT EXISTS stack_features(media INTEGER PRIMARY KEY REFERENCES media(id) ON DELETE CASCADE,stamp INTEGER NOT NULL,bytes INTEGER NOT NULL,version INTEGER NOT NULL,rgb BLOB NOT NULL);")?;
         if defaults {
-            for (path, dest) in [
-                (r"I:\FamilyPhotos", true),
-                (r"I:\CaptureOne\PhotoLibrary\Originals", false),
-            ] {
+            for &(path, dest) in crate::platform::default_sources() {
                 let exists: bool = db
                     .prepare_cached("SELECT EXISTS(SELECT 1 FROM roots WHERE path=?)")?
                     .query_row([path], |r| r.get(0))?;
@@ -695,7 +693,7 @@ impl Catalog {
             while let Some(r) = rows.next()? {
                 let root = r.get::<_, i64>(8)?;
                 let path_str = r.get_ref(1)?.as_str()?;
-                let name = path_str.rsplit('\\').next().unwrap_or_default();
+                let name = path_str.rsplit(['\\', '/']).next().unwrap_or_default();
                 let status_str = if has_offline && offline.contains(&root) {
                     "offline"
                 } else {
@@ -744,7 +742,7 @@ impl Catalog {
                 .collect::<rusqlite::Result<HashMap<_, _>>>()?
         };
         Ok(
-            json!({"items":items,"edits":crate::edits::library(&db)?,"albums":albums,"roots":roots,"settings":settings,"home":self.home}),
+            json!({"items":items,"edits":crate::edits::library(&db)?,"albums":albums,"roots":roots,"settings":settings,"home":self.home,"systemTheme":crate::platform::system_theme()}),
         )
     }
     /// Fast direct-serialized JSON payload for `/api {"action":"library"}`, bypassing
@@ -784,7 +782,11 @@ impl Catalog {
             while let Some(r) = rows.next()? {
                 let root = r.get::<_, i64>(8)?;
                 let path_str = r.get_ref(1)?.as_str()?;
-                let name = path_str.rsplit('\\').next().unwrap_or_default().to_owned();
+                let name = path_str
+                    .rsplit(['\\', '/'])
+                    .next()
+                    .unwrap_or_default()
+                    .to_owned();
                 let status = if has_offline && offline.contains(&root) {
                     "offline".to_owned()
                 } else {
@@ -846,6 +848,7 @@ impl Catalog {
             roots,
             settings,
             home: &self.home,
+            system_theme: crate::platform::system_theme(),
         };
         let mut buf = Vec::with_capacity(approx.saturating_mul(96).max(4096));
         serde_json::to_writer(&mut buf, &dto)?;

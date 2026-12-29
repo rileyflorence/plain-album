@@ -11,6 +11,8 @@ mod edits;
 mod grading;
 #[path = "../src/media.rs"]
 mod media;
+#[path = "../src/platform/mod.rs"]
+mod platform;
 #[path = "../src/stacks.rs"]
 mod stacks;
 #[path = "../src/transfer.rs"]
@@ -35,7 +37,8 @@ use wry::{WebContext, WebViewBuilder, http::Response};
 fn main() -> Result<()> {
     const N: usize = 48;
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let home = std::env::var_os("FAMILY_PHOTOS_DATA")
+    let home = std::env::var_os("PLAIN_ALBUM_DATA")
+        .or_else(|| std::env::var_os("FAMILY_PHOTOS_DATA"))
         .map(PathBuf::from)
         .unwrap_or_else(|| root.join("Library"));
     let work = root.join(".dev");
@@ -83,11 +86,11 @@ fn main() -> Result<()> {
     let proxy = events.create_proxy();
     let window = WindowBuilder::new()
         .with_visible(false)
-        .with_title("Family Photos · Benchmark")
+        .with_title("Plain Album · Benchmark")
         .build(&events)?;
     let mut ctx = WebContext::new(Some(work.join("BenchInterface")));
     let workers = api::Workers::new(&cat);
-    let _view = WebViewBuilder::new_with_web_context(&mut ctx)
+    let view_builder = WebViewBuilder::new_with_web_context(&mut ctx)
         .with_asynchronous_custom_protocol("photos".into(), move |_, request, response| {
             match request.uri().path() {
                 "/bench" => response.respond(
@@ -114,8 +117,8 @@ fn main() -> Result<()> {
         .with_ipc_handler(move |msg| {
             let _ = proxy.send_event(msg.into_body());
         })
-        .with_url("photos://localhost/bench")
-        .build(&window)?;
+        .with_url("photos://localhost/bench");
+    let _view = platform::build_webview(view_builder, &window)?;
     let stop = Instant::now() + Duration::from_secs(240);
     let mut result = None;
     events.run_return(|event, _, flow| {

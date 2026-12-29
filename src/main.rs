@@ -1,9 +1,10 @@
-#![windows_subsystem = "windows"]
+#![cfg_attr(windows, windows_subsystem = "windows")]
 mod api;
 mod catalog;
 mod edits;
 mod grading;
 mod media;
+mod platform;
 mod stacks;
 #[cfg(test)]
 mod tests;
@@ -15,11 +16,12 @@ fn launch() -> Result<()> {
     if std::env::args().any(|s| s == "--measure") {
         let _ = MEASURE.set(Instant::now());
     }
-    let dir = std::env::var_os("FAMILY_PHOTOS_DATA");
+    let dir = std::env::var_os("PLAIN_ALBUM_DATA")
+        .or_else(|| std::env::var_os("FAMILY_PHOTOS_DATA"));
     let cat = catalog::Catalog::open(
         dir.clone()
             .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from(r"D:\Codex\PhotoApp\Library")),
+            .unwrap_or_else(platform::default_data_dir),
         dir.is_none(),
     )?;
     if std::env::args().any(|s| s == "--warm") {
@@ -67,18 +69,18 @@ fn launch() -> Result<()> {
 
 use std::sync::Arc;
 use tao::{
-    dpi::{LogicalSize, PhysicalSize},
+    dpi::LogicalSize,
     event::{Event, WindowEvent},
     event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget},
-    platform::windows::{IconExtWindows, WindowBuilderExtWindows},
-    window::{Fullscreen, Icon, ResizeDirection, Window, WindowBuilder},
+    window::{Fullscreen, ResizeDirection, Window, WindowBuilder},
 };
-use wry::{WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows};
+use wry::{WebContext, WebView, WebViewBuilder};
 type Message = (bool, String);
 fn main() {
     if let Err(e) = launch() {
+        eprintln!("Plain Album error: {e:#}");
         rfd::MessageDialog::new()
-            .set_title("Family Photos")
+            .set_title("Plain Album")
             .set_description(format!("{e:#}"))
             .set_level(rfd::MessageLevel::Error)
             .show();
@@ -97,20 +99,16 @@ fn frame(
     parent: Option<&Window>,
 ) -> Result<Frame> {
     let second = parent.is_some();
-    // Load the two window sizes from the same multi-resolution icon as Explorer.
-    let icon = |size| Icon::from_resource(1, Some(PhysicalSize::new(size, size))).ok();
-    let mut builder = WindowBuilder::new()
+    let builder = WindowBuilder::new()
         .with_title(if second {
-            "Family Photos · Preview"
+            "Plain Album · Preview"
         } else {
-            "Family Photos"
+            "Plain Album"
         })
         .with_decorations(false)
         .with_inner_size(LogicalSize::new(1300, 820))
-        .with_min_inner_size(LogicalSize::new(760, 500))
-        .with_window_icon(icon(16))
-        .with_taskbar_icon(icon(256))
-        .with_maximized(!second);
+        .with_min_inner_size(LogicalSize::new(760, 500));
+    let mut builder = platform::configure_window(builder, second);
     if let Some(main) = parent
         && let Some(other) = main
             .available_monitors()
@@ -121,8 +119,8 @@ fn frame(
             .with_fullscreen(Some(Fullscreen::Borderless(Some(other))));
     }
     let window = builder.build(target)?;
-    let mut ctx = WebContext::new(Some(cat.home.join("Interface")));
-    let view = WebViewBuilder::new_with_web_context(&mut ctx)
+    let mut ctx = platform::web_context(&cat.home, second);
+    let view_builder = WebViewBuilder::new_with_web_context(&mut ctx)
         .with_asynchronous_custom_protocol("photos".into(), move |_, q, r| workers.submit(q, r))
         .with_ipc_handler(move |msg| {
             let _ = proxy.send_event((second, msg.into_body()));
@@ -131,8 +129,6 @@ fn frame(
         .with_navigation_handler(|s| {
             s.starts_with("http://photos.localhost/") || s.starts_with("photos://localhost/")
         })
-        .with_default_context_menus(false)
-        .with_browser_accelerator_keys(false)
         .with_devtools(false)
         .with_autoplay(true)
         .with_background_color((252, 250, 246, 255))
@@ -140,8 +136,8 @@ fn frame(
             "photos://localhost/second"
         } else {
             "photos://localhost/"
-        })
-        .build(&window)?;
+        });
+    let view = platform::build_webview(view_builder, &window)?;
     Ok(Frame {
         view,
         window,
@@ -157,7 +153,7 @@ fn desktop(cat: catalog::Shared) -> Result<()> {
         .open(cat.home.join("open.lock"))?;
     _lock
         .try_lock()
-        .map_err(|_| anyhow::anyhow!("Family Photos is already running."))?;
+        .map_err(|_| anyhow::anyhow!("Plain Album is already running."))?;
     let event_loop = EventLoopBuilder::<Message>::with_user_event().build();
     let proxy = event_loop.create_proxy();
     // Pre-warm the serialized library JSON and first viewport thumbnails in RAM
@@ -171,6 +167,14 @@ fn desktop(cat: catalog::Shared) -> Result<()> {
     let mut editing = false;
     let mut timings = String::new();
     let scan_started = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    {
+        let theme_cat = Arc::clone(&cat);
+        let theme_proxy = proxy.clone();
+        platform::watch_system_theme(move |_| {
+            theme_cat.invalidate_library();
+            let _ = theme_proxy.send_event((false, "theme-changed".to_owned()));
+        });
+    }
     let copy = Arc::clone(&cat);
     std::thread::spawn(move || {
         media::com_init();
@@ -231,6 +235,15 @@ fn desktop(cat: catalog::Shared) -> Result<()> {
                     let _ = main.view.evaluate_script("window.waitForCopy?.()");
                 } else {
                     *flow = ControlFlow::Exit;
+                }
+            }
+            "theme-changed" if !second => {
+                let json = serde_json::to_string(&platform::system_theme())
+                    .unwrap_or_else(|_| "null".into());
+                let script = format!("window.applySystemTheme?.({json})");
+                let _ = main.view.evaluate_script(&script);
+                if let Some(ref other) = preview {
+                    let _ = other.view.evaluate_script(&script);
                 }
             }
             "first-thumbnail" | "ten-thumbnails" if !second => {

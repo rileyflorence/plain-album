@@ -13,7 +13,6 @@ use std::{
     path::{Path, PathBuf},
     time::SystemTime,
 };
-use windows::{Win32::Storage::FileSystem::MoveFileW, core::HSTRING};
 
 #[derive(Clone, Serialize)]
 pub struct Candidate {
@@ -188,17 +187,8 @@ fn place(
         } else {
             folder.join(format!("{stem} ({i}).{suffix}"))
         };
-        // MoveFileW, unlike rename, refuses to replace an existing file.
-        let r = unsafe {
-            MoveFileW(
-                &HSTRING::from(stage.0.as_os_str()),
-                &HSTRING::from(dest.as_os_str()),
-            )
-        };
-        match r {
-            Ok(()) => return Ok((dest, hash)),
-            Err(_) if dest.exists() => continue,
-            Err(e) => return Err(e.into()),
+        if crate::platform::move_no_replace(&stage.0, &dest)? {
+            return Ok((dest, hash));
         }
     }
     bail!("No free filename")
@@ -324,7 +314,7 @@ pub fn import(c: &Catalog, batch: Batch, indexes: &[usize]) -> Result<String> {
         );
     }
     Ok(format!(
-        "{copied} verified on disk · {skipped} already present · Cloud backup unverified"
+        "{copied} copied and verified · {skipped} already present"
     ))
 }
 fn export_folder(c: &Catalog, base: &Path) -> Result<()> {

@@ -39,6 +39,8 @@ shapes.sun =
 shapes.warn = "M12 3L1.8 21h20.4ZM12 9v5M12 17.5v.5";
 shapes.full = "M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6";
 shapes.info = "M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM12 7v.5M12 11v6";
+shapes.palette =
+  "M12 3a9 9 0 1 0 0 18q2.4 0 1.7-2.4-.7-2.6 2-2.6H18q3 0 3-4a9 9 0 0 0-9-9ZM8 11v.1M12 7.5v.1M16 10v.1";
 const $ = (id) => document.getElementById(id),
   all = (q, el = document) => Array.from(el.querySelectorAll(q)),
   esc = (s) =>
@@ -130,7 +132,7 @@ const url = (it, size = "thumb") =>
 const editing = () => !$("editor").hidden;
 const statuses = {
   missing: "File missing",
-  offline: "Drive offline",
+  offline: "Folder offline",
   unreadable: "Unreadable",
   changed: "File changed",
   checking: "Checking",
@@ -144,6 +146,7 @@ let items = [],
   albums = [],
   roots = [],
   settings = {},
+  systemTheme = null,
   home = "",
   list = [],
   rows = [],
@@ -189,12 +192,49 @@ function setting(name, val) {
   settings[name] = String(val);
   return api("setting", { name, value: String(val) });
 }
-function theme(dark) {
-  document.documentElement.classList.toggle("dark", dark);
-  $("mode").innerHTML = icon(dark ? "sun" : "moon");
+function applyTheme() {
+  const root = document.documentElement;
+  const mode = settings.theme || (systemTheme ? "system" : "light");
+  const useSystem = !!systemTheme && mode === "system";
+  const dark = useSystem ? systemTheme.dark : mode === "dark";
+  const vars = {
+    bg: systemTheme?.bg,
+    panel: systemTheme?.panel,
+    fg: systemTheme?.fg,
+    mid: systemTheme?.mid,
+    muted: systemTheme?.muted,
+    soft: systemTheme?.soft,
+    rule: systemTheme?.rule,
+    accent: systemTheme?.accent,
+    "accent-fg": systemTheme?.accent_fg,
+    tint: systemTheme?.tint,
+    rail: systemTheme?.rail,
+  };
+  for (const [k, v] of Object.entries(vars)) {
+    if (useSystem && v) root.style.setProperty("--" + k, v);
+    else root.style.removeProperty("--" + k);
+  }
+  root.classList.toggle("dark", dark);
+  const modeBtn = $("mode");
+  if (useSystem) {
+    modeBtn.innerHTML = icon("palette");
+    modeBtn.title = "Theme: Omarchy (switch to Light)";
+  } else if (dark) {
+    modeBtn.innerHTML = icon("sun");
+    modeBtn.title = systemTheme
+      ? "Theme: Dark (switch to Omarchy)"
+      : "Switch to light theme";
+  } else {
+    modeBtn.innerHTML = icon("moon");
+    modeBtn.title = "Theme: Light (switch to Dark)";
+  }
 }
+window.applySystemTheme = (next) => {
+  systemTheme = next || null;
+  applyTheme();
+};
 function applySettings() {
-  theme(settings.theme === "dark");
+  applyTheme();
   $("size").value = Number(settings.size) || 244;
   document.body.classList.toggle("fold", settings.sidebar === "hidden");
 }
@@ -268,7 +308,7 @@ function warning() {
   w.innerHTML =
     icon("warn") +
     [
-      off.length ? "Photo drive offline · Saved previews only" : "",
+      off.length ? "Photo folder offline · Saved previews only" : "",
       bad.length ? fmt(bad.length) + " originals need attention" : "",
     ]
       .filter(Boolean)
@@ -324,8 +364,10 @@ async function load(initial = false) {
     albums = data.albums.map((a) => ({ ...a, set: new Set(a.ids) }));
     roots = data.roots;
     settings = data.settings;
+    systemTheme = data.systemTheme ?? null;
     home = data.home;
     if (!loaded) applySettings();
+    else applyTheme();
     loaded = true;
     if (!activeAlbum()) choice = 0;
     if (current) {
@@ -852,10 +894,10 @@ function layout(anchor = 0) {
             "You can start browsing as soon as the first dates appear.",
           )
         : empty(
-            "Your family photos",
-            "Index a folder in place, or reconnect the drive with your originals.",
-            "settings",
-            "Choose a folder",
+            "Welcome to Plain Album",
+            "Choose a folder of photos and videos to browse in place. Your files stay right where they are.",
+            "addSource",
+            "Add a photo folder",
           );
   }
   sc.scrollTop =
@@ -1114,13 +1156,13 @@ function settingsView() {
     .join("");
   showDialog(
     "Settings",
-    `<h3>Photo folders</h3>${sources || "<p>Add the folder that holds your originals.</p>"}
+    `<h3>Photo folders</h3>${sources || "<p>Add one or more folders of photos and videos. Files are indexed in place and never modified.</p>"}
  <div class="line">${btn("addSource", "Add folder", "add", 'class="tint"')}${btn("scan", "Check originals")}</div>
- <hr><label class="line"><input type="checkbox" id="auto" ${settings.auto !== "off" ? "checked" : ""}>Open Import when a camera card is inserted while Photos is running</label>
+ <hr><label class="line"><input type="checkbox" id="auto" ${settings.auto !== "off" ? "checked" : ""}>Open Import when a camera card is inserted while Plain Album is running</label>
  <label class="line"><input type="checkbox" id="memories" ${settings.memories !== "off" ? "checked" : ""}>Show On this day</label>
  <label class="line"><input type="checkbox" id="prepare" ${settings.prepare !== "off" ? "checked" : ""}>Prepare photo previews in the background while idle</label>
  <hr><h3>Local catalog</h3><p>${fmt(items.length)} files · ${fmt(items.filter((i) => i.video).length)} videos · ${fmt(items.filter((i) => i.fav).length)} favorites</p>
- <div class="path">${esc(home)}</div><p>Cloud backup is unverified. A catalog snapshot saves your organization and settings separately from the originals.</p>
+ <div class="path">${esc(home)}</div><p>A catalog snapshot backs up your albums, favorites, and edits separately from your photos.</p>
  ${btn("snapshot", "Save catalog snapshot", "disk", 'class="tint"')}`,
   );
   for (const name of ["auto", "memories", "prepare"])
@@ -1232,7 +1274,7 @@ function newAlbum(attach = [], rename = false) {
   const a = rename ? openedAlbum() : null;
   showDialog(
     rename ? "Album options" : "New album",
-    `<form id="albumForm"><input maxlength="80" id="albumName" placeholder="2026 family book" value="${esc(a?.name)}" required><div class="btns">${rename ? btn("forget", "Delete album", "", 'type="button"') : ""}<button class="primary" type="submit">${rename ? "Rename" : "Create album"}</button></div></form>`,
+    `<form id="albumForm"><input maxlength="80" id="albumName" placeholder="Summer 2026" value="${esc(a?.name)}" required><div class="btns">${rename ? btn("forget", "Delete album", "", 'type="button"') : ""}<button class="primary" type="submit">${rename ? "Rename" : "Create album"}</button></div></form>`,
   );
   $("albumName").focus();
   $("albumName").select();
@@ -1356,7 +1398,7 @@ function details(it) {
  <p>${it.w ? it.w + " × " + it.h + " · " : ""}${units(d.size)}${it.duration ? " · " + time(it.duration) : ""}</p>
  <div class="path">${esc(d.path)}</div>
  ${it.lat != null && it.lon != null ? `<p class="path">${icon("pin")} ${it.lat.toFixed(5)}, ${it.lon.toFixed(5)}</p>` : ""}
- <p>${statuses[d.state] || "Original available"} · Cloud backup unverified</p>
+ <p>${statuses[d.state] || "Original available"}</p>
  <details><summary>Correct capture date</summary><p>Only changes the catalog.</p><input type="datetime-local" step="1" id="correction" value="${it.date}"><div class="btns">${btn("resetDate", "Reset")}${btn("setDate", "Save date", "", 'class="primary"')}</div></details>
  <div class="btns">${btn("reveal", "Show in folder")}${btn("exportOne", "Export", "", 'class="tint"')}</div>`,
     );
@@ -1450,7 +1492,7 @@ function makePane(it) {
     pane.append(div);
   };
   if (it.video) {
-    if (offline) return error("Reconnect the original to play this video.");
+    if (offline) return error("Reconnect the folder or drive to play this video.");
     const v = document.createElement("video");
     v.controls = true;
     v.autoplay = true;
@@ -1460,7 +1502,7 @@ function makePane(it) {
     v.onerror = () => {
       v.remove();
       error(
-        "Video could not play. Check the original and Windows codec support in Details.",
+        "Video could not play. Check the original and system codec support in Details.",
       );
     };
     pane.append(v);
@@ -1649,7 +1691,7 @@ function closeViewer() {
   cmd("viewer-closed");
   viewer.hidden = true;
   viewer.replaceChildren();
-  $("windowClose").title = "Close Family Photos";
+  $("windowClose").title = "Close Plain Album";
   document.body.classList.remove("viewing", "idle");
   current = null;
   frames = [];
@@ -1735,7 +1777,7 @@ async function review() {
  ${
    files.length
      ? `<div class="line"><label><input type="checkbox" id="every" checked> Select all new</label><div class="spacer"></div><span id="importCount"></span></div>
- <div id="importGrid">${files.map((f, i) => `<label title="${esc(f.path)}"><img loading="lazy" src="/incoming/${i}?v=${batch.token}" alt="${f.video ? "Video" : "Photo"}"><input type="checkbox" value="${i}" checked>${esc(f.path.split("\\").pop())}</label>`).join("")}</div>`
+ <div id="importGrid">${files.map((f, i) => `<label title="${esc(f.path)}"><img loading="lazy" src="/incoming/${i}?v=${batch.token}" alt="${f.video ? "Video" : "Photo"}"><input type="checkbox" value="${i}" checked>${esc(f.path.split(/[\\/]/).pop())}</label>`).join("")}</div>`
      : ""
  }
  <p>Files will be copied by date and verified. The source stays intact.</p>
@@ -1770,10 +1812,10 @@ function exportDialog(ids) {
   const edits = ids.some((id) => byId.get(id)?.edit);
   showDialog(
     "Export " + countItems(ids.length),
-    `<p>Choose a parent folder. Photos will create a new folder for your copies.</p>
+    `<p>Choose a parent folder. Plain Album will create a new folder for your copies.</p>
  <div class="list">${edits ? btn("editedFiles", "With edits", "controls", 'class="tint"') + "<small>Full-resolution JPEGs for edited photos. Other photos and videos are copied unchanged.</small>" : ""}
  ${btn("originals", "Original files", "image", edits ? "" : 'class="tint"')}<small>Untouched files including videos. Keeps embedded metadata.</small>
- ${btn("bookFiles", "JPEGs for Mixbook", "albums")}<small>Stills with saved edits, up to 15 MB each.</small></div><p>Newly encoded JPEGs omit camera metadata.</p>`,
+ ${btn("bookFiles", "Print-ready JPEGs", "albums")}<small>Stills with saved edits, up to 15 MB each (for photobooks & printing).</small></div><p>Newly encoded JPEGs omit camera metadata.</p>`,
   );
 }
 async function checkCards() {
@@ -1907,9 +1949,15 @@ const actions = {
   settings: settingsView,
   more: showMore,
   theme: () => {
-    const dark = settings.theme !== "dark";
-    theme(dark);
-    setting("theme", dark ? "dark" : "light");
+    const cur = settings.theme || (systemTheme ? "system" : "light");
+    const next = systemTheme
+      ? { system: "light", light: "dark", dark: "system" }[cur] || "system"
+      : cur === "dark"
+        ? "light"
+        : "dark";
+    settings.theme = next;
+    applyTheme();
+    setting("theme", next);
   },
   smaller: () => size(-30),
   larger: () => size(30),
@@ -2250,8 +2298,30 @@ function init() {
       [dir.includes("e") ? "right" : "left"]: 0,
       [dir.includes("s") ? "bottom" : "top"]: 0,
     });
-    b.onmousedown = () => cmd("resize:" + dir);
+    b.onmousedown = (e) => {
+      if (e.button === 0) cmd("resize:" + dir);
+    };
     $("borders").append(b);
+  }
+  if (!/Windows/i.test(navigator.userAgent)) {
+    const isDragZone = (target) => {
+      if (
+        modal.open ||
+        target.closest(
+          "button, input, select, a, #tools, .editbar-actions, .win",
+        )
+      )
+        return false;
+      if (editing()) return !!target.closest(".editbar-drag");
+      if (!current) return !!target.closest("header, .brand");
+      return false;
+    };
+    document.addEventListener("mousedown", (e) => {
+      if (e.button === 0 && e.detail === 1 && isDragZone(e.target)) cmd("drag");
+    });
+    document.addEventListener("dblclick", (e) => {
+      if (e.button === 0 && isDragZone(e.target)) cmd("max");
+    });
   }
   if (second) {
     $("shell").hidden = true;

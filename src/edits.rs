@@ -976,7 +976,7 @@ pub fn upload_sample(c: &Catalog, token: u64, filename: &str, bytes: &[u8]) -> R
             .context("Choose photos in a supported format")?
             .to_owned()
     };
-    let folder = std::env::temp_dir().join("family-photos-samples");
+    let folder = std::env::temp_dir().join("plain-album-samples");
     std::fs::create_dir_all(&folder)?;
     let started = std::time::SystemTime::now()
         .duration_since(std::time::SystemTime::UNIX_EPOCH)

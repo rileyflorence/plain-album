@@ -34,11 +34,11 @@ An AUR recipe is provided in [packaging/aur/PKGBUILD](packaging/aur/PKGBUILD) wi
 
 Open a still photo and click **Edit** (or select a thumbnail and press **E**, or right-click → **Edit photo**):
 
-- **Looks** previews 10 film stocks, 16 open-source film LUTs, and 8 everyday presets live on your photo, each with a **Strength** slider.
+- **Looks** previews 10 film stocks, 12 open-source film LUTs, and 8 everyday presets live on your photo, each with a **Strength** slider.
   - **Match a look from photos** reads the tone, contrast, and color mood of up to 16 sample photos from your computer, your library, or dragged in from your file manager.
   - **Save as preset** keeps any combination of color settings under **My looks** (leaving out crop and rotation). Renaming or deleting a preset never alters already-saved photo edits.
   - **Import .cube LUT…** (or dragging `.cube` / `.lut16` files onto **Looks**) stores a copy of the 3D LUT inside the catalog so it stays available even if the original LUT file moves. 1D LUTs are not supported.
-  - Bundled **Film LUTs** come from Spectral Film LUT (MIT) and the RawTherapee Film Simulation Collection (CC BY-SA 4.0). Credits and licenses are in [luts/ATTRIBUTION.txt](luts/ATTRIBUTION.txt).
+  - Bundled **Film LUTs** come from Spectral Film LUT (MIT). Credits and license text are in [luts/ATTRIBUTION.txt](luts/ATTRIBUTION.txt).
 - **Grade** offers 3-way color balance wheels for shadows, midtones, and highlights (double-click a wheel to reset), per-zone luminance, warmth, tint, matte fade, and deterministic film grain.
 - **Adjust** provides **Auto enhance**, exposure, contrast, highlights, shadows, warmth, tint, saturation, vibrance, sharpening, and **Black & white**. Click any slider's value to reset it.
 - **Crop** supports corner/side dragging, moving, fixed aspect ratios, rotate, flip, and straighten.
@@ -90,4 +90,4 @@ With Rust (MSVC), the Windows SDK, and WebView2 installed, run `.\build.ps1` fro
 
 ## License
 
-Plain Album is licensed under the [MIT License](LICENSE). Bundled open-source film LUTs carry their respective licenses (MIT and CC BY-SA 4.0) documented in [luts/ATTRIBUTION.txt](luts/ATTRIBUTION.txt).
+Plain Album and all bundled open-source film LUTs are licensed under the [MIT License](LICENSE). Third-party LUT attributions are documented in [luts/ATTRIBUTION.txt](luts/ATTRIBUTION.txt).

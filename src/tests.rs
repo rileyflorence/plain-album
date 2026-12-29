@@ -938,7 +938,7 @@ fn grading_rejects_invalid_recipes() {
 fn every_builtin_look_is_distinct_and_in_character() {
     let looks = builtin();
     let count = |c: &str| looks.iter().filter(|l| l["category"] == c).count();
-    assert_eq!((count("film"), count("everyday"), count("lut")), (10, 8, 16));
+    assert_eq!((count("film"), count("everyday"), count("lut")), (10, 8, 12));
     let img = chart();
     let mut seen = std::collections::HashSet::from([img.as_raw().clone()]);
     for look in &looks {
@@ -1096,7 +1096,7 @@ fn saved_presets_match_samples_and_export() -> Result<()> {
     };
     let session = begin()?;
     let token = session["token"].as_u64().unwrap();
-    assert_eq!(session["builtinLooks"].as_array().unwrap().len(), 34);
+    assert_eq!(session["builtinLooks"].as_array().unwrap().len(), 30);
     assert_eq!(session["customPresets"], json!([]));
 
     // Only registered files are ever read, by key.
@@ -1267,7 +1267,7 @@ fn bundled_film_luts_render_blend_and_export() -> Result<()> {
     let (temp, c, _, id) = one_photo()?;
     let img = chart();
     let luts: Vec<_> = builtin().into_iter().filter(|l| l["category"] == "lut").collect();
-    assert_eq!(luts.len(), 16);
+    assert_eq!(luts.len(), 12);
     let mut seen = std::collections::HashSet::new();
     for look in &luts {
         let name = look["id"].as_str().unwrap();

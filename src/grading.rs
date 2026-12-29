@@ -874,7 +874,7 @@ macro_rules! stock {
     };
 }
 #[rustfmt::skip]
-static STOCKS: [Stock; 16] = [
+static STOCKS: [Stock; 12] = [
     stock!("lut_pro_400h", "Fuji Pro 400H", "olut_P03_sl", 10, false,
         "Pastel wedding & portrait negative on Crystal Archive paper"),
     stock!("lut_portra_800", "Portra 800", "olut_P13_sl", 18, false,
@@ -899,14 +899,6 @@ static STOCKS: [Stock; 16] = [
         "Classic peel-apart instant pack film"),
     stock!("lut_double_x", "Double-X 5222", "olut_B14_sl", 22, true,
         "Classic motion-picture monochrome on Polymax paper"),
-    stock!("lut_astia_100f", "Fuji Astia 100F", "olut_S05_rt", 6, false,
-        "Soft, flattering portrait slide film with clean whites"),
-    stock!("lut_acros_100", "Acros 100", "olut_B04_rt", 12, true,
-        "Crisp, fine-grained Japanese monochrome"),
-    stock!("lut_polaroid_690", "Polaroid 690", "olut_I09_rt", 14, false,
-        "Warm nostalgic instant film tones"),
-    stock!("lut_agfa_vista", "Agfa Vista 200", "olut_D03_rt", 14, false,
-        "Lively European consumer film with punchy reds"),
 ];
 fn stock(id: &str) -> Option<&'static Stock> {
     STOCKS.iter().find(|s| s.id == id)

@@ -1163,7 +1163,8 @@ function settingsView() {
  <label class="line"><input type="checkbox" id="prepare" ${settings.prepare !== "off" ? "checked" : ""}>Prepare photo previews in the background while idle</label>
  <hr><h3>Local catalog</h3><p>${fmt(items.length)} files · ${fmt(items.filter((i) => i.video).length)} videos · ${fmt(items.filter((i) => i.fav).length)} favorites</p>
  <div class="path">${esc(home)}</div><p>A catalog snapshot backs up your albums, favorites, and edits separately from your photos.</p>
- ${btn("snapshot", "Save catalog snapshot", "disk", 'class="tint"')}`,
+ ${btn("snapshot", "Save catalog snapshot", "disk", 'class="tint"')}
+ <hr><div class="line">${btn("licenses", "Licenses & attributions", "info")}</div>`,
   );
   for (const name of ["auto", "memories", "prepare"])
     $(name).onchange = (e) => {
@@ -1948,6 +1949,17 @@ const actions = {
   },
   settings: settingsView,
   more: showMore,
+  licenses: () =>
+    showDialog(
+      "Licenses & attributions",
+      `<h3>Plain Album</h3>
+<p>MIT License · Copyright (c) 2026 Riley Florence</p>
+<p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files to deal in the Software without restriction, subject to including the copyright and permission notice. Provided “as is”, without warranty of any kind.</p>
+<hr><h3>Bundled Film LUTs</h3>
+<p><b>Spectral Film LUT</b> by Jan Lohse (MIT License, Copyright (c) 2026 Jan Lohse). 12 unmodified 33³ spectral 3D LUTs sourced via OpenSourceLuts (Norton0924/OpenSourceLuts). Full license text is included in <code>ATTRIBUTION.txt</code> alongside the app and in the repository under <code>luts/ATTRIBUTION.txt</code>.</p>
+<hr><h3>Trademarks</h3>
+<p>Film and brand names are used for reference only. Plain Album is not affiliated with or endorsed by any film manufacturer.</p>`,
+    ),
   theme: () => {
     const cur = settings.theme || (systemTheme ? "system" : "light");
     const next = systemTheme

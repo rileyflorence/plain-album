@@ -95,7 +95,7 @@ pub fn camera_cards() -> Vec<String> {
         .filter(|i| drives & (1 << i) != 0)
         .map(|i| format!("{}:\\", (65 + i) as u8 as char))
         .filter(|d| {
-            unsafe { GetDriveTypeW(&HSTRING::from(d.as_str())) == 2 }
+            (unsafe { GetDriveTypeW(&HSTRING::from(d.as_str())) == 2 })
                 && Path::new(d).join("DCIM").is_dir()
         })
         .collect()
